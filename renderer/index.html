@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="amber">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Retro Hi-Fi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-led" id="brandLed"></span>
+        <div class="brand-text">
+          <span class="brand-name">RETRO HI-FI</span>
+          <span class="brand-model">MS-1985 · <span data-i18n="app.tagline">Micro System Retrô</span></span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button id="navLibrary" class="nav-btn active" type="button">
+          <span class="nav-ico">▤</span><span data-i18n="nav.library">Biblioteca</span>
+        </button>
+        <button id="navPlayer" class="nav-btn" type="button" disabled>
+          <span class="nav-ico">◉</span><span data-i18n="nav.player">Player</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <label class="select-wrap" title="">
+          <span class="select-ico">A</span>
+          <select id="langSelect" class="top-select" data-i18n-title="header.language">
+            <option value="pt">Português (Brasil)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
+        <label class="select-wrap">
+          <span class="select-ico">◐</span>
+          <select id="themeSelect" class="top-select" data-i18n-title="header.theme"></select>
+        </label>
+        <button id="btnRefresh" class="icon-btn" type="button" data-i18n-title="header.refresh">⟳</button>
+        <button id="btnHelp" class="icon-btn" type="button" data-i18n-title="header.help">?</button>
+      </div>
+    </header>
+
+    <!-- ===== LIBRARY VIEW ===== -->
+    <main id="viewLibrary" class="view active">
+      <div class="library-bar">
+        <div id="crumbs" class="crumbs"></div>
+        <div class="library-right">
+          <div id="libraryStats" class="library-stats"></div>
+          <button id="btnChangeFolder" class="ghost-btn small" type="button" title="" data-i18n="library.change">Trocar pasta</button>
+        </div>
+      </div>
+      <div id="libraryContent" class="library-content"></div>
+    </main>
+
+    <!-- ===== PLAYER VIEW ===== -->
+    <main id="viewPlayer" class="view">
+      <div class="player-bar">
+        <button id="btnBackAlbums" class="ghost-btn" type="button">‹ <span data-i18n="player.backAlbums">Álbuns do artista</span></button>
+        <div class="player-bar-title">
+          <span id="crumbArtist" class="pb-artist"></span>
+          <span class="pb-sep">/</span>
+          <span id="crumbAlbum" class="pb-album"></span>
+        </div>
+        <button id="btnChangeFolderPlayer" class="ghost-btn small" type="button" data-i18n-title="library.changeTitle">📁 <span data-i18n="library.change">Trocar pasta</span></button>
+        <button id="btnRefreshAlbum" class="ghost-btn small" type="button" data-i18n-title="header.refresh">⟳ <span data-i18n="header.refreshShort">Atualizar</span></button>
+      </div>
+
+      <div class="player-grid" id="playerGrid">
+        <!-- LEFT: DECK -->
+        <section class="deck panel">
+          <div class="deck-visual">
+            <div class="sleeve">
+              <img id="sleeveImg" alt="Capa do álbum" draggable="false" />
+              <div class="sleeve-gloss"></div>
+            </div>
+            <div class="disc" id="disc">
+              <img id="discLabel" alt="" draggable="false" />
+              <div class="disc-hole"></div>
+              <div class="disc-shine"></div>
+            </div>
+            <div class="deck-badge" id="deckState">STOP</div>
+          </div>
+
+          <div class="now">
+            <div class="now-title" id="nowTitle">—</div>
+            <div class="now-sub"><span id="nowArtist"></span> · <span id="nowAlbum"></span></div>
+          </div>
+
+          <div class="seek-row">
+            <span id="curTime" class="time">00:00</span>
+            <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" />
+            <span id="durTime" class="time">00:00</span>
+          </div>
+
+          <div class="controls">
+            <button id="btnShuffle" class="ctrl-btn" type="button" data-i18n-title="shortcut.shuffle">⤨</button>
+            <button id="btnPrev" class="ctrl-btn" type="button" data-i18n-title="shortcut.prev">⏮</button>
+            <button id="btnPlay" class="ctrl-btn play" type="button" data-i18n-title="shortcut.play">▶</button>
+            <button id="btnNext" class="ctrl-btn" type="button" data-i18n-title="shortcut.next">⏭</button>
+            <button id="btnRepeat" class="ctrl-btn" type="button" data-i18n-title="shortcut.repeat">⟲</button>
+            <button id="btnStop" class="ctrl-btn" type="button" data-i18n-title="player.stop">■</button>
+          </div>
+
+          <div class="vol-row">
+            <button id="btnMute" class="ctrl-btn small" type="button" data-i18n-title="shortcut.mute">🔊</button>
+            <input id="vol" class="vol" type="range" min="0" max="100" value="80" />
+            <span id="volValue" class="time">80%</span>
+            <span class="rate-chip" id="rateChip">1.0x</span>
+          </div>
+
+          <div class="viz-wrap">
+            <canvas id="viz" class="viz" width="760" height="120"></canvas>
+            <div class="viz-label">SPECTRUM ANALYZER</div>
+          </div>
+
+          <div class="eq" id="eqPanel">
+            <div class="eq-head">
+              <span class="eq-title" data-i18n="player.eq">Equalizador</span>
+              <button id="eqToggle" class="pill-btn on" type="button">EQ ON</button>
+              <select id="eqPreset" class="panel-select" data-i18n-title="player.eqPreset"></select>
+            </div>
+            <div id="eqBands" class="eq-bands"></div>
+          </div>
+        </section>
+
+        <!-- CENTER: TRACKLIST -->
+        <section class="tracks panel">
+          <div class="panel-head">
+            <span class="panel-title" data-i18n="player.tracks">Faixas</span>
+            <div class="track-search-wrap">
+              <input id="trackSearch" class="track-search" type="search" data-i18n-placeholder="player.searchPlaceholder" />
+            </div>
+          </div>
+          <div id="trackList" class="track-list"></div>
+        </section>
+
+        <!-- RIGHT: ENCARTES + LYRICS -->
+        <section class="side">
+          <div class="viewer-panel panel" id="viewerPanel">
+            <div class="panel-head">
+              <span class="panel-title" data-i18n="player.encartes">Encartes</span>
+              <span id="imgCounter" class="img-counter">0 / 0</span>
+              <button id="btnLyricsPanel" class="pill-btn" type="button" data-i18n-title="shortcut.lyrics">LRC</button>
+            </div>
+            <div class="viewer-toolbar">
+              <button id="imgPrev" class="tool-btn" type="button" data-i18n-title="viewer.prev">◀</button>
+              <button id="imgNext" class="tool-btn" type="button" data-i18n-title="viewer.next">▶</button>
+              <span class="tool-sep"></span>
+              <button id="zoomOut" class="tool-btn" type="button" data-i18n-title="viewer.zoomOut">−</button>
+              <span id="zoomPct" class="zoom-pct">100%</span>
+              <button id="zoomIn" class="tool-btn" type="button" data-i18n-title="viewer.zoomIn">+</button>
+              <span class="tool-sep"></span>
+              <button id="imgRotate" class="tool-btn" type="button" data-i18n-title="viewer.rotate">⟳</button>
+              <button id="imgReset" class="tool-btn" type="button" data-i18n-title="viewer.reset">⌂</button>
+              <button id="imgFull" class="tool-btn" type="button" data-i18n-title="viewer.full">⛶</button>
+            </div>
+            <div id="viewer" class="viewer">
+              <img id="viewerImg" alt="Encarte do álbum" draggable="false" />
+              <div id="viewerEmpty" class="viewer-empty" data-i18n="player.noImages">Sem encartes neste álbum.</div>
+              <div class="viewer-fullhint" id="fullHint" data-i18n="viewer.exitFull">Sair da tela cheia (Esc)</div>
+            </div>
+          </div>
+
+          <div class="lyrics-panel panel" id="lyricsPanel">
+            <div class="panel-head">
+              <span class="panel-title" data-i18n="player.lyrics">Letras</span>
+              <span id="lyricsStatus" class="lyrics-status"></span>
+              <button id="btnLyricsReload" class="pill-btn" type="button" data-i18n-title="player.lyricsReload">⟳</button>
+            </div>
+            <div id="lyricsList" class="lyrics-list">
+              <div class="lyrics-hint" data-i18n="player.lyrics.pick">Toque uma faixa para ver a letra.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span id="statusText" class="status-text"></span>
+      <span class="status-keys">Espaço · N · B · R · S · M · ←/→ · ↑/↓ · , . · T · F · L · / · ?</span>
+    </footer>
+  </div>
+
+  <!-- ===== SHORTCUTS MODAL ===== -->
+  <div id="shortcutsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title" data-i18n="shortcuts.title">Atalhos do teclado</span>
+        <button id="btnCloseShortcuts" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="shortcutsList" class="shortcuts-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
