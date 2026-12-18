@@ -1,5 +1,7 @@
 # Retro Hi-Fi Player
 
+![](https://i.ibb.co/HpPS0mQf/03-player-visao-geral.png)
+
 A retro micro system style music player built with Electron. It plays music from your own folder, shows album inserts (encartes), spins an animated CD, and includes an equalizer, themes, languages, and synced lyrics from [LRCLIB](https://lrclib.net).
 
 ![Electron](https://img.shields.io/badge/Electron-37-47848F?logo=electron&logoColor=white)
